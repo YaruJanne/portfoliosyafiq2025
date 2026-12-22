@@ -412,14 +412,20 @@
      --------------------------------------------------------- */
   var box = $('.lightbox');
   if (box) {
-    var shots = $$('.gallery img'), cur = 0, boxImg = $('img', box), counter = $('.lightbox-count', box);
+    var shots = [], cur = 0, boxImg = $('img', box), counter = $('.lightbox-count', box);
     function open(i) {
       cur = (i + shots.length) % shots.length;
       boxImg.src = shots[cur].src; boxImg.alt = shots[cur].alt; counter.textContent = (cur + 1) + ' / ' + shots.length;
       boxImg.classList.remove('swap'); void boxImg.offsetWidth; boxImg.classList.add('swap');
       if (!box.open) box.showModal();
     }
-    $$('.gallery button').forEach(function (b, i) { b.addEventListener('click', function () { open(i); }); });
+    // each gallery opens its own set of pictures
+    $$('.gallery').forEach(function (g) {
+      g.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        shots = $$('img', g); open(shots.indexOf($('img', b)));
+      });
+    });
     $('.lightbox-close', box).addEventListener('click', function () { box.close(); });
     $('.lightbox-prev', box).addEventListener('click', function () { open(cur - 1); });
     $('.lightbox-next', box).addEventListener('click', function () { open(cur + 1); });
@@ -429,6 +435,27 @@
     box.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
     box.addEventListener('touchend', function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) open(cur + (dx < 0 ? 1 : -1)); sx = null; });
   }
+
+  /* ---------------------------------------------------------
+     7b. AUTO GALLERY – loads 1.jpg, 2.jpg, 3.jpg ... from a folder
+         <section data-auto-gallery="folder/" data-alt="..." hidden>
+         The section stays hidden until photo 1 exists.
+     --------------------------------------------------------- */
+  $$('[data-auto-gallery]').forEach(function (sec) {
+    var dir = sec.getAttribute('data-auto-gallery'), alt = sec.getAttribute('data-alt') || 'Photo', grid = $('.gallery', sec);
+    var EXT = ['jpg', 'jpeg', 'png', 'webp', 'JPG'];
+    (function next(n, x) {
+      var img = new Image();
+      img.onload = function () {
+        var b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('aria-label', 'Enlarge photo ' + n);
+        img.alt = alt + ' ' + n; b.appendChild(img); grid.appendChild(b);
+        sec.hidden = false; next(n + 1, 0);
+      };
+      img.onerror = function () { if (x + 1 < EXT.length) next(n, x + 1); };
+      img.src = dir + n + '.' + EXT[x];
+    })(1, 0);
+  });
 
   /* ---------------------------------------------------------
      8. MOBILE MENU, PROGRESS BAR, BACK TO TOP

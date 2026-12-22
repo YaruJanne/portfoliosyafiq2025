@@ -29,6 +29,9 @@ assets/img/Resume Syafiq.pdf
 assets/models/README.txt
 assets/certificates/README.txt
 
+# Original class photos (the site uses the numbered ones in class/)
+assets/projects/solar-lamp/photo_*.jpg
+
 # System files
 Thumbs.db
 desktop.ini
