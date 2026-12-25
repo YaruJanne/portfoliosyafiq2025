@@ -8,10 +8,12 @@
    - preview:  optional image (JPG/PNG) shown instead of the PDF icon.
    - verify / code: optional link and credential ID for checking it.
    - category: optional. Leave '' for now and sort later — once
-               two or more categories exist, filter buttons appear
-               automatically.
+               there are more than 3 certificates in two or more
+               categories, filter buttons appear automatically.
    ========================================================== */
 var CERTIFICATES = [
+  { title: 'Understanding Digital Transformation', issuer: 'MyDIGITAL Corporation · Coursera', date: '2026-12', file: 'Coursera JLTPBFHIBOI7.pdf', preview: 'coursera-digital-transformation-preview.jpg', category: 'Digital & Technology',
+    verify: 'https://coursera.org/verify/JLTPBFHIBOI7', code: 'JLTPBFHIBOI7' },
   { title: 'Unity Certified User: Programmer', issuer: 'Unity Technologies', date: '2025-09', file: 'Unity Certified User.pdf', preview: 'unity-certified-user-preview.jpg', category: 'Game Development',
     verify: 'https://verify.certiport.com', code: 'caYB-uSJC' },
   // { title: 'Unity Certified User: Programmer', issuer: 'Unity Technologies', date: '2025-06', file: 'unity-programmer.pdf', category: 'Game Development' },
@@ -53,6 +55,7 @@ var CERTIFICATES = [
     return;
   }
 
+  if (list.length === 2) grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))';
   grid.innerHTML = list.map(function (c) {
     var file = DIR + c.file, isPdf = /\.pdf$/i.test(c.file), cat = c.category || 'Other';
     var thumb = c.preview
@@ -60,14 +63,17 @@ var CERTIFICATES = [
       : isPdf
       ? '<div class="card-thumb cert-pdf">' + DOC + '<span>PDF</span></div>'
       : '<div class="card-thumb"><img src="' + encodeURI(file) + '" alt="' + esc(c.title) + ' certificate" loading="lazy"></div>';
-    return '<a class="card cert" href="' + encodeURI(file) + '" target="_blank" rel="noopener" data-cert-cat="' + esc(cat) + '">' + thumb +
+    var link = '<a href="' + encodeURI(file) + '" target="_blank" rel="noopener" ';
+    return '<div class="card cert" data-cert-cat="' + esc(cat) + '">' + link + 'aria-label="View ' + esc(c.title) + ' certificate">' + thumb + '</a>' +
       '<div class="chips">' + (c.category ? '<span class="chip">' + esc(c.category) + '</span>' : '') + (c.date ? '<span class="chip">' + fmt(c.date) + '</span>' : '') + '</div>' +
-      '<h3>' + esc(c.title) + '</h3><p>' + esc(c.issuer) + '</p></a>';
+      '<h3>' + esc(c.title) + '</h3><p>' + esc(c.issuer) + (c.code ? '<br>Credential ID ' + esc(c.code) : '') + '</p>' +
+      '<div class="btn-row" style="margin-top:auto;padding-top:6px;gap:20px;font-weight:600;font-size:15px">' + link + 'class="link-accent">View certificate</a>' +
+      (c.verify ? '<a class="link-accent" href="' + c.verify + '" target="_blank" rel="noopener">Verify ↗</a>' : '') + '</div></div>';
   }).join('');
 
   var cats = [];
   list.forEach(function (c) { var k = c.category || 'Other'; if (cats.indexOf(k) < 0) cats.push(k); });
-  if (cats.length < 2) return;
+  if (cats.length < 2 || list.length < 4) return;
   bar.hidden = false;
   bar.innerHTML = ['All'].concat(cats).map(function (k, i) {
     return '<button type="button" class="filter-btn" aria-pressed="' + (i ? 'false' : 'true') + '" data-k="' + esc(k) + '">' + esc(k) + '</button>';
