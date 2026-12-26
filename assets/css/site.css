@@ -335,3 +335,21 @@ html.retro body::after { content: ""; position: fixed; inset: 0; pointer-events:
 .cert-feature-txt { flex: 999 1 320px; display: flex; flex-direction: column; gap: 16px; }
 .cert-feature-txt h3 { font-size: clamp(28px, 3vw, 38px); }
 .cert-feature-txt code { font-family: var(--font-mono); color: var(--text); }
+
+/* Certificate programmes (several courses, one certificate) */
+.cert-label { font-family: var(--font-mono); font-size: 14px; font-weight: 500; letter-spacing: 1px; color: var(--muted); }
+.prog { display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+.prog-info { flex: 1 1 280px; display: flex; flex-direction: column; gap: 14px; }
+.prog-info h3 { font-size: clamp(26px, 3vw, 34px); }
+.prog-bar { height: 8px; border-radius: 99px; background: var(--card-2); overflow: hidden; }
+.prog-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.prog-list { flex: 1.4 1 340px; list-style: none; margin: 0; padding: 0; }
+.prog-list li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--muted); }
+.prog-list li:first-child { border-top: 0; }
+.prog-list li > span:nth-child(2) { flex: 1; }
+.prog-list i { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); font: 500 13px var(--font-mono); }
+.prog-list .done { color: var(--text); font-weight: 600; }
+.prog-list .done i { background: var(--accent); border-color: var(--accent); color: #14161C; font-weight: 700; }
+.prog-list small { font-size: 13px; }
+.prog-links { display: flex; gap: 16px; font-size: 14px; }
+.prog summary { cursor: pointer; color: var(--muted); padding: 8px 0; }

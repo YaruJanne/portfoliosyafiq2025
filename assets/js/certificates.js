@@ -11,6 +11,26 @@
                there are more than 3 certificates in two or more
                categories, filter buttons appear automatically.
    ========================================================== */
+
+/* ---------- PROGRAMMES (several courses that lead to one certificate) ----------
+   Each programme has its own folder:  assets/certificates/google-ai-essentials/
+   Finished a course?     Add  file: '....pdf'  and  verify: '....'  to its line.
+   Finished all of them?  Fill in the programme's own date, file, verify and
+                          either preview (certificate image) or badge (PNG). The card then becomes the full certificate. */
+var PROGRAMMES = [
+  { title: 'Google AI Essentials', issuer: 'Google · Coursera',
+    date: '2026-12', file: 'google-ai-essentials/GoogleAIEssentialsV1_Badge20261226-21-hlsjos.pdf',
+    badge: 'google-ai-essentials/google-ai-essentials-v1.png', verify: 'https://www.credly.com/go/3lQ8rPkM', code: '',
+    courses: [
+      { title: 'Introduction to AI', file: 'google-ai-essentials/1-introduction-to-ai.pdf', verify: 'https://coursera.org/verify/8FHB21ZB7D9Y' },
+      { title: 'Maximize Productivity With AI Tools', file: 'google-ai-essentials/Coursera 6XGU3YDVP1KX.pdf', verify: 'https://coursera.org/verify/6XGU3YDVP1KX' },
+      { title: 'Discover the Art of Prompting', file: 'google-ai-essentials/Coursera 830AJWSR20MK.pdf', verify: 'https://coursera.org/verify/830AJWSR20MK' },
+      { title: 'Use AI Responsibly', file: 'google-ai-essentials/Coursera QAS2R6RRBWZF.pdf', verify: 'https://coursera.org/verify/QAS2R6RRBWZF' },
+      { title: 'Stay Ahead of the AI Curve', file: 'google-ai-essentials/Coursera EFQ2GZTDB985.pdf', verify: 'https://coursera.org/verify/EFQ2GZTDB985' }
+    ] }
+];
+
+/* ---------- SINGLE CERTIFICATES ---------- */
 var CERTIFICATES = [
   { title: 'Understanding Digital Transformation', issuer: 'MyDIGITAL Corporation · Coursera', date: '2026-12', file: 'Coursera JLTPBFHIBOI7.pdf', preview: 'coursera-digital-transformation-preview.jpg', category: 'Digital & Technology',
     verify: 'https://coursera.org/verify/JLTPBFHIBOI7', code: 'JLTPBFHIBOI7' },
@@ -42,7 +62,34 @@ var CERTIFICATES = [
     grid.innerHTML = '<div class="card card-soon"><div class="soon-thumb">' + MEDAL + '<span>CERTIFICATES COMING SOON</span></div><p>New certificates are being added. Check back soon.</p></div>';
     return;
   }
-  count.textContent = list.length + (list.length === 1 ? ' certificate' : ' certificates');
+  var total = list.length, courses = 0;
+
+  /* programmes */
+  if (PROGRAMMES.length) {
+    var wrap = document.createElement('div');
+    wrap.className = 'stack'; wrap.style.gap = '16px';
+    wrap.innerHTML = '<h2 class="cert-label">Certificate programmes</h2>' + PROGRAMMES.map(function (p) {
+      var n = p.courses.length, done = p.courses.filter(function (c) { return c.file; }).length, full = !!p.file;
+      total += full ? 1 : done; if (full) courses += done;
+      var ext = ' target="_blank" rel="noopener"';
+      var rows = '<ol class="prog-list">' + p.courses.map(function (c, i) {
+        return '<li class="' + (c.file ? 'done' : '') + '"><i aria-hidden="true">' + (c.file ? '✓' : i + 1) + '</i><span>' + esc(c.title) + '</span>' +
+          (c.file ? '<span class="prog-links"><a class="link-accent" href="' + encodeURI(DIR + c.file) + '"' + ext + ' aria-label="View ' + esc(c.title) + ' certificate">View</a>' +
+            (c.verify ? '<a class="link-accent" href="' + c.verify + '"' + ext + ' aria-label="Verify ' + esc(c.title) + '">Verify ↗</a>' : '') + '</span>' : full ? '' : '<small>Upcoming</small>') + '</li>';
+      }).join('') + '</ol>';
+      var info = '<div class="prog-info"><div class="chips"><span class="chip">' + (full ? 'Completed' : 'In progress') + '</span>' + (p.date ? '<span class="chip">' + fmt(p.date) + '</span>' : '') + '</div>' +
+        '<h3>' + esc(p.title) + '</h3><p class="muted">' + esc(p.issuer) + (p.code ? '<br>Credential ID ' + esc(p.code) : '') + '</p>' +
+        (full ? '<div class="btn-row"><a class="btn btn-primary" href="' + encodeURI(DIR + p.file) + '"' + ext + '>View certificate</a>' + (p.verify ? '<a class="btn" href="' + p.verify + '"' + ext + '>Verify ↗</a>' : '') + '</div>' +
+            '<details><summary>' + n + ' courses included</summary>' + rows + '</details>'
+          : '<div class="prog-bar" role="progressbar" aria-label="Courses completed" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + done + '"><span style="width:' + (done / n * 100) + '%"></span></div><p class="muted">' + done + ' of ' + n + ' courses completed</p>') + '</div>';
+      var side = full ? (p.badge ? '<a class="prog-badge" href="' + (p.verify || encodeURI(DIR + p.file)) + '"' + ext + ' style="flex:0 1 280px;margin:0 auto"><img src="' + encodeURI(DIR + p.badge) + '" alt="' + esc(p.title) + ' badge: certificate of completion" style="width:100%;display:block"></a>' : p.preview ? '<a class="cert-feature-img" href="' + encodeURI(DIR + p.file) + '"' + ext + '><img src="' + encodeURI(DIR + p.preview) + '" alt="' + esc(p.title) + ' certificate"></a>' : '') : '';
+      return '<div class="prog">' + side + info + (full ? '' : rows) + '</div>';
+    }).join('');
+    bar.parentNode.insertBefore(wrap, bar);
+    var lab = document.createElement('h2'); lab.className = 'cert-label'; lab.textContent = 'Single certificates';
+    lab.style.marginTop = '12px'; bar.parentNode.insertBefore(lab, bar);
+  }
+  count.textContent = total + (total === 1 ? ' certificate' : ' certificates') + (courses ? ' · ' + courses + ' courses' : '');
 
   if (list.length === 1) {   // a single certificate gets a featured layout
     var c1 = list[0], f1 = DIR + c1.file;
