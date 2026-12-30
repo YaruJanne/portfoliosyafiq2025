@@ -18,9 +18,16 @@
    Finished all of them?  Fill in the programme's own date, file, verify and
                           either preview (certificate image) or badge (PNG). The card then becomes the full certificate. */
 var PROGRAMMES = [
-  { title: 'Google AI Essentials', issuer: 'Google · Coursera',
-    date: '2026-12', file: 'google-ai-essentials/GoogleAIEssentialsV1_Badge20261226-21-hlsjos.pdf',
-    badge: 'google-ai-essentials/google-ai-essentials-v1.png', verify: 'https://www.credly.com/go/3lQ8rPkM', code: '',
+  { title: 'Generative AI for Software Development', issuer: 'DeepLearning.AI · Coursera Professional Certificate',
+    date: '2026-12', file: 'Generative AI for Software Development/Coursera ERNZ7JBW75AL.pdf', preview: 'Generative AI for Software Development/preview.jpg', verify: 'https://coursera.org/verify/professional-cert/ERNZ7JBW75AL', code: 'ERNZ7JBW75AL',
+    courses: [
+      { title: 'Introduction to Generative AI for Software Development', file: 'Generative AI for Software Development/Coursera 0RJ98BPBAKHJ.pdf', verify: 'https://coursera.org/verify/0RJ98BPBAKHJ' },
+      { title: 'Team Software Engineering with AI', file: 'Generative AI for Software Development/Coursera BGB0UJYPOVJY.pdf', verify: 'https://coursera.org/verify/BGB0UJYPOVJY' },
+      { title: 'AI-Powered Software and System Design', file: 'Generative AI for Software Development/Coursera 7PMDGCC7L0V6.pdf', verify: 'https://coursera.org/verify/7PMDGCC7L0V6' }
+    ] },
+  { title: 'Google AI Essentials', issuer: 'Google · Coursera Specialization',
+    date: '2026-12', file: 'google-ai-essentials/Coursera ZDDMSCS1XHDW.pdf', preview: 'google-ai-essentials/preview.jpg', verify: 'https://coursera.org/verify/specialization/ZDDMSCS1XHDW', code: 'ZDDMSCS1XHDW',
+    badgeLink: 'https://www.credly.com/go/3lQ8rPkM',
     courses: [
       { title: 'Introduction to AI', file: 'google-ai-essentials/1-introduction-to-ai.pdf', verify: 'https://coursera.org/verify/8FHB21ZB7D9Y' },
       { title: 'Maximize Productivity With AI Tools', file: 'google-ai-essentials/Coursera 6XGU3YDVP1KX.pdf', verify: 'https://coursera.org/verify/6XGU3YDVP1KX' },
@@ -32,6 +39,9 @@ var PROGRAMMES = [
 
 /* ---------- SINGLE CERTIFICATES ---------- */
 var CERTIFICATES = [
+  // K-Youth: publish ONLY this copy. The original PDF shows the IC number and is blocked in .gitignore.
+  { title: 'K-Youth Nurture Programme, with Distinction', issuer: 'Khazanah Nasional · with PERSOLKELLY', date: '2026-09', file: 'k-youth-nurture.pdf', preview: 'k-youth-nurture-preview.jpg', category: 'Professional Skills',
+    note: 'Top scorer in professional writing, GenAI-enabled content, and persuasive communication.' },
   { title: 'Understanding Digital Transformation', issuer: 'MyDIGITAL Corporation · Coursera', date: '2026-12', file: 'Coursera JLTPBFHIBOI7.pdf', preview: 'coursera-digital-transformation-preview.jpg', category: 'Digital & Technology',
     verify: 'https://coursera.org/verify/JLTPBFHIBOI7', code: 'JLTPBFHIBOI7' },
   { title: 'Unity Certified User: Programmer', issuer: 'Unity Technologies', date: '2025-09', file: 'Unity Certified User.pdf', preview: 'unity-certified-user-preview.jpg', category: 'Game Development',
@@ -79,7 +89,7 @@ var CERTIFICATES = [
       }).join('') + '</ol>';
       var info = '<div class="prog-info"><div class="chips"><span class="chip">' + (full ? 'Completed' : 'In progress') + '</span>' + (p.date ? '<span class="chip">' + fmt(p.date) + '</span>' : '') + '</div>' +
         '<h3>' + esc(p.title) + '</h3><p class="muted">' + esc(p.issuer) + (p.code ? '<br>Credential ID ' + esc(p.code) : '') + '</p>' +
-        (full ? '<div class="btn-row"><a class="btn btn-primary" href="' + encodeURI(DIR + p.file) + '"' + ext + '>View certificate</a>' + (p.verify ? '<a class="btn" href="' + p.verify + '"' + ext + '>Verify ↗</a>' : '') + '</div>' +
+        (full ? '<div class="btn-row"><a class="btn btn-primary" href="' + encodeURI(DIR + p.file) + '"' + ext + '>View certificate</a>' + (p.verify ? '<a class="btn" href="' + p.verify + '"' + ext + '>Verify ↗</a>' : '') + (p.badgeLink ? '<a class="btn" href="' + p.badgeLink + '"' + ext + '>Credly badge ↗</a>' : '') + '</div>' +
             '<details><summary>' + n + ' courses included</summary>' + rows + '</details>'
           : '<div class="prog-bar" role="progressbar" aria-label="Courses completed" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + done + '"><span style="width:' + (done / n * 100) + '%"></span></div><p class="muted">' + done + ' of ' + n + ' courses completed</p>') + '</div>';
       var side = full ? (p.badge ? '<a class="prog-badge" href="' + (p.verify || encodeURI(DIR + p.file)) + '"' + ext + ' style="flex:0 1 280px;margin:0 auto"><img src="' + encodeURI(DIR + p.badge) + '" alt="' + esc(p.title) + ' badge: certificate of completion" style="width:100%;display:block"></a>' : p.preview ? '<a class="cert-feature-img" href="' + encodeURI(DIR + p.file) + '"' + ext + '><img src="' + encodeURI(DIR + p.preview) + '" alt="' + esc(p.title) + ' certificate"></a>' : '') : '';
@@ -113,7 +123,7 @@ var CERTIFICATES = [
     var link = '<a href="' + encodeURI(file) + '" target="_blank" rel="noopener" ';
     return '<div class="card cert" data-cert-cat="' + esc(cat) + '">' + link + 'aria-label="View ' + esc(c.title) + ' certificate">' + thumb + '</a>' +
       '<div class="chips">' + (c.category ? '<span class="chip">' + esc(c.category) + '</span>' : '') + (c.date ? '<span class="chip">' + fmt(c.date) + '</span>' : '') + '</div>' +
-      '<h3>' + esc(c.title) + '</h3><p>' + esc(c.issuer) + (c.code ? '<br>Credential ID ' + esc(c.code) : '') + '</p>' +
+      '<h3>' + esc(c.title) + '</h3><p>' + esc(c.issuer) + (c.code ? '<br>Credential ID ' + esc(c.code) : '') + (c.note ? '<br>' + esc(c.note) : '') + '</p>' +
       '<div class="btn-row" style="margin-top:auto;padding-top:6px;gap:20px;font-weight:600;font-size:15px">' + link + 'class="link-accent">View certificate</a>' +
       (c.verify ? '<a class="link-accent" href="' + c.verify + '" target="_blank" rel="noopener">Verify ↗</a>' : '') + '</div></div>';
   }).join('');
